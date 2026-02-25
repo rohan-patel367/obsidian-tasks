@@ -57,6 +57,8 @@ export class Task extends ListItem {
     public readonly onCompletion: OnCompletion;
 
     public readonly dependsOn: string[];
+    /** Non-blocking scheduling relationships: [{id, type}] where type is SS/FF/SF */
+    public readonly relates: Array<{ id: string; type: string }>;
     public readonly id: string;
 
     /** The blockLink is a "^" annotation after the dates/recurrence rules.
@@ -94,6 +96,7 @@ export class Task extends ListItem {
         recurrence: Recurrence | null;
         onCompletion: OnCompletion;
         dependsOn: string[] | [];
+        relates?: Array<{ id: string; type: string }>;
         id: string;
         blockLink: string;
         tags: string[] | [];
@@ -152,6 +155,7 @@ export class Task extends ListItem {
         this.onCompletion = onCompletion;
 
         this.dependsOn = dependsOn;
+        this.relates = args.relates ?? [];
         this.id = id;
 
         this.blockLink = blockLink;

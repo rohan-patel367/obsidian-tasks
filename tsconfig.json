@@ -1,5 +1,4 @@
 {
-  "extends": "@tsconfig/svelte/tsconfig.json",
   "compilerOptions": {
     "allowSyntheticDefaultImports": true,
     "baseUrl": "./src",
@@ -11,12 +10,14 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "module": "ESNext",
-    "target": "es6",
+    "target": "es2017",
     "allowJs": true,
     "noImplicitAny": true,
     "moduleResolution": "node",
     "importHelpers": true,
-    "ignoreDeprecations": "5.0",
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
     "outDir": "generated",
     "paths": {
       "src": [
@@ -42,19 +43,5 @@
   ],
   "exclude": [
     "node_modules/*"
-  ],
-  "typedocOptions": {
-    "name": "Tasks plugin",
-    "readme": "src/README-code-docs.md",
-    "excludePrivate": false,
-    "excludeProtected": false,
-    "excludeReferences": true,
-    "out": "code-docs",
-    "gitRevision": "main",
-    "plugin": [
-      "typedoc-plugin-mdn-links",
-      "typedoc-umlclass"
-    ],
-    "sourceLinkExternal": false
-  }
+  ]
 }

@@ -23,6 +23,7 @@ export type TaskDetails = Writeable<
         | 'recurrence'
         | 'onCompletion'
         | 'dependsOn'
+        | 'relates'
         | 'id'
         | 'tags'
     >

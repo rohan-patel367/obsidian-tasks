@@ -45,6 +45,7 @@ export interface DefaultTaskSerializerSymbols {
         onCompletionRegex: RegExp;
         idRegex: RegExp;
         dependsOnRegex: RegExp;
+        relatesRegex: RegExp;
     };
 }
 
@@ -113,6 +114,7 @@ export const DEFAULT_SYMBOLS: DefaultTaskSerializerSymbols = {
         recurrenceRegex: fieldRegex('🔁', '([a-zA-Z0-9, !]+)'),
         onCompletionRegex: fieldRegex('🏁', '([a-zA-Z]+)'),
         dependsOnRegex: fieldRegex('⛔', '(' + taskIdSequenceRegex.source + ')'),
+        relatesRegex: new RegExp('(SS|FF|SF) +(' + taskIdSequenceRegex.source + ')$'),
         idRegex: fieldRegex('🆔', '(' + taskIdRegex.source + ')'),
     },
 } as const;
@@ -230,6 +232,19 @@ export class DefaultTaskSerializer implements TaskSerializer {
                 if (task.dependsOn.length === 0) return '';
                 return symbolAndStringValue(shortMode, dependsOnSymbol, task.dependsOn.join(','));
             }
+            case TaskLayoutComponent.Relates: {
+                if (task.relates.length === 0) return '';
+                if (shortMode) return '';
+                // Group by type and emit each as "TYPE id1,id2"
+                const groups: Record<string, string[]> = {};
+                for (const rel of task.relates) {
+                    if (!groups[rel.type]) groups[rel.type] = [];
+                    groups[rel.type].push(rel.id);
+                }
+                return Object.entries(groups)
+                    .map(([type, ids]) => ` ${type} ${ids.join(',')}`)
+                    .join('');
+            }
             case TaskLayoutComponent.Id:
                 return symbolAndStringValue(shortMode, idSymbol, task.id);
             case TaskLayoutComponent.BlockLink:
@@ -314,6 +329,7 @@ export class DefaultTaskSerializer implements TaskSerializer {
         let onCompletion: OnCompletion = OnCompletion.Ignore;
         let id: string = '';
         let dependsOn: string[] | [] = [];
+        const relates: Array<{ id: string; type: string }> = [];
         // Tags that are removed from the end while parsing, but we want to add them back for being part of the description.
         // In the original task description they are possibly mixed with other components
         // (e.g. #tag1 <due date> #tag2), they do not have to all trail all task components,
@@ -360,6 +376,17 @@ export class DefaultTaskSerializer implements TaskSerializer {
                 id = match[1].trim();
             });
 
+            this.extractField(state, TaskFormatRegularExpressions.relatesRegex, (match) => {
+                const relType = match[1];
+                const ids = match[2]
+                    .replace(/ /g, '')
+                    .split(',')
+                    .filter((item) => item !== '');
+                for (const relId of ids) {
+                    relates.push({ id: relId, type: relType });
+                }
+            });
+
             this.extractField(state, TaskFormatRegularExpressions.dependsOnRegex, (match) => {
                 dependsOn = match[1]
                     .replace(/ /g, '')
@@ -397,6 +424,7 @@ export class DefaultTaskSerializer implements TaskSerializer {
             onCompletion,
             id,
             dependsOn,
+            relates,
             tags: Task.extractHashtags(state.line),
         };
     }
