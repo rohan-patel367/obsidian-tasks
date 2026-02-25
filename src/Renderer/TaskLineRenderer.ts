@@ -432,6 +432,16 @@ export class TaskLineRenderer {
             tooltip.addClasses(['tooltip', 'pop-up']);
 
             // NEW_TASK_FIELD_EDIT_REQUIRED
+            if (task.category) {
+                const categoryDiv = tooltip.createDiv();
+                categoryDiv.setText(`📂 ${task.category}`);
+            }
+
+            if (task.assignee) {
+                const assigneeDiv = tooltip.createDiv();
+                assigneeDiv.setText(`👤 ${task.assignee}`);
+            }
+
             if (task.recurrence) {
                 const recurrenceDiv = tooltip.createDiv();
                 recurrenceDiv.setText(`${recurrenceSymbol} ${task.recurrence.toText()}`);

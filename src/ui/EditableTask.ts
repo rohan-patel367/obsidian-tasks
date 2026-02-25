@@ -24,6 +24,8 @@ export class EditableTask {
     description: string;
     status: Status;
     priority: string;
+    assignee: string;
+    category: string;
     recurrenceRule: string;
     onCompletion: OnCompletion;
     createdDate: string;
@@ -44,6 +46,8 @@ export class EditableTask {
         description: string;
         status: Status;
         priority: string;
+        assignee: string;
+        category: string;
         onCompletion: OnCompletion;
         recurrenceRule: string;
         createdDate: string;
@@ -62,6 +66,8 @@ export class EditableTask {
         this.description = editableTask.description;
         this.status = editableTask.status;
         this.priority = editableTask.priority;
+        this.assignee = editableTask.assignee;
+        this.category = editableTask.category;
         this.onCompletion = editableTask.onCompletion;
         this.recurrenceRule = editableTask.recurrenceRule;
         this.createdDate = editableTask.createdDate;
@@ -122,6 +128,8 @@ export class EditableTask {
             description,
             status: task.status,
             priority,
+            assignee: task.assignee || '',
+            category: task.category || '',
             recurrenceRule: task.recurrence ? task.recurrence.toText() : '',
             onCompletion: task.onCompletion,
             createdDate: task.created.formatAsDate(),
@@ -197,6 +205,8 @@ export class EditableTask {
             description,
             status: task.status,
             priority: PriorityTools.priorityValue(this.priority),
+            assignee: this.assignee || '',
+            category: this.category || '',
             onCompletion: parsedOnCompletion,
             recurrence,
             startDate,

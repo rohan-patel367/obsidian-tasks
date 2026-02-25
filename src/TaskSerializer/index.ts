@@ -22,6 +22,8 @@ export type TaskDetails = Writeable<
         | 'cancelledDate'
         | 'recurrence'
         | 'onCompletion'
+        | 'assignee'
+        | 'category'
         | 'dependsOn'
         | 'relates'
         | 'id'

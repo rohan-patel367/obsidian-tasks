@@ -56,6 +56,9 @@ export class Task extends ListItem {
     public readonly recurrence: Recurrence | null;
     public readonly onCompletion: OnCompletion;
 
+    public readonly assignee: string;
+    public readonly category: string;
+
     public readonly dependsOn: string[];
     /** Non-blocking scheduling relationships: [{id, type}] where type is SS/FF/SF */
     public readonly relates: Array<{ id: string; type: string }>;
@@ -95,6 +98,8 @@ export class Task extends ListItem {
         cancelledDate?: moment.Moment | null;
         recurrence: Recurrence | null;
         onCompletion: OnCompletion;
+        assignee?: string;
+        category?: string;
         dependsOn: string[] | [];
         relates?: Array<{ id: string; type: string }>;
         id: string;
@@ -121,6 +126,8 @@ export class Task extends ListItem {
             recurrence,
             onCompletion,
             dependsOn,
+            assignee,
+            category,
             id,
             blockLink,
             tags,
@@ -154,6 +161,8 @@ export class Task extends ListItem {
         this.recurrence = recurrence;
         this.onCompletion = onCompletion;
 
+        this.assignee = assignee ?? '';
+        this.category = category ?? '';
         this.dependsOn = dependsOn;
         this.relates = args.relates ?? [];
         this.id = id;
@@ -848,6 +857,7 @@ export class Task extends ListItem {
             'id',
             'dependsOn',
             'onCompletion',
+            'category',
         ];
         for (const el of args) {
             if (this[el]?.toString() !== other[el]?.toString()) return false;

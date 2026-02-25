@@ -77,6 +77,7 @@ export const DATAVIEW_SYMBOLS = {
     cancelledDateSymbol: 'cancelled::',
     recurrenceSymbol: 'repeat::',
     onCompletionSymbol: 'onCompletion::',
+    assigneeSymbol: 'assignee::',
     idSymbol: 'id::',
     dependsOnSymbol: 'dependsOn::',
     TaskFormatRegularExpressions: {
@@ -89,6 +90,7 @@ export const DATAVIEW_SYMBOLS = {
         cancelledDateRegex: toInlineFieldRegex(/cancelled:: *(\d{4}-\d{2}-\d{2})/),
         recurrenceRegex: toInlineFieldRegex(/repeat:: *([a-zA-Z0-9, !]+)/),
         onCompletionRegex: toInlineFieldRegex(/onCompletion:: *([a-zA-Z]+)/),
+        assigneeRegex: toInlineFieldRegex(/assignee:: *([\w]+)/),
         dependsOnRegex: toInlineFieldRegex(new RegExp('dependsOn:: *(' + taskIdSequenceRegex.source + ')')),
         idRegex: toInlineFieldRegex(new RegExp('id:: *(' + taskIdRegex.source + ')')),
     },
@@ -112,6 +114,7 @@ export class DataviewTaskSerializer extends DefaultTaskSerializer {
         const notInlineFieldComponents: TaskLayoutComponent[] = [
             TaskLayoutComponent.BlockLink,
             TaskLayoutComponent.Description,
+            TaskLayoutComponent.Category, // Already emitted as [category:: X] by base class
         ];
         const shouldMakeInlineField = stringComponent !== '' && !notInlineFieldComponents.includes(component);
         return shouldMakeInlineField

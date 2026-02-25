@@ -13,6 +13,7 @@ export interface TaskModalParams {
     onSaveSettings: () => Promise<void>;
     onSubmit: (updatedTasks: Task[]) => void;
     allTasks: Task[];
+    categoryOptions?: string[];
 }
 
 export class TaskModal extends Modal {
@@ -20,12 +21,14 @@ export class TaskModal extends Modal {
     public readonly onSaveSettings: () => Promise<void>;
     public readonly onSubmit: (updatedTasks: Task[]) => void;
     public readonly allTasks: Task[];
+    public readonly categoryOptions: string[];
 
-    constructor({ app, task, onSaveSettings, onSubmit, allTasks }: TaskModalParams) {
+    constructor({ app, task, onSaveSettings, onSubmit, allTasks, categoryOptions }: TaskModalParams) {
         super(app);
 
         this.task = task;
         this.allTasks = allTasks;
+        this.categoryOptions = categoryOptions ?? [];
         this.onSaveSettings = onSaveSettings;
         this.onSubmit = (updatedTasks: Task[]) => {
             updatedTasks.length && onSubmit(updatedTasks);
@@ -66,6 +69,7 @@ export class TaskModal extends Modal {
                 statusOptions: statusOptions,
                 onSubmit: this.onSubmit,
                 allTasks: this.allTasks,
+                categoryOptions: this.categoryOptions,
             },
         });
     }

@@ -7,7 +7,9 @@
 export enum TaskLayoutComponent {
     // NEW_TASK_FIELD_EDIT_REQUIRED
     Description = 'description',
+    Category = 'category',
     Id = 'id',
+    Assignee = 'assignee',
     DependsOn = 'dependsOn',
     Relates = 'relates',
     Priority = 'priority',
@@ -108,6 +110,7 @@ export function parseTaskShowHideOptions(taskLayoutOptions: TaskLayoutOptions, o
         // NEW_TASK_FIELD_EDIT_REQUIRED
         // Alphabetical order
         ['cancelled date', TaskLayoutComponent.CancelledDate],
+        ['category', TaskLayoutComponent.Category],
         ['created date', TaskLayoutComponent.CreatedDate],
         ['depends on', TaskLayoutComponent.DependsOn],
         ['relates', TaskLayoutComponent.Relates],

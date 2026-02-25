@@ -18,6 +18,7 @@ import { getTaskLineAndFile, replaceTaskWithTasks } from '../Obsidian/File';
 import { TaskModal } from '../Obsidian/TaskModal';
 import type { TasksEvents } from '../Obsidian/TasksEvents';
 import { TasksFile } from '../Scripting/TasksFile';
+import { CategoryConfigLoader } from '../Config/CategoryConfig';
 import { DateFallback } from '../DateTime/DateFallback';
 import type { Task } from '../Task/Task';
 import { type BacklinksEventHandler, type EditButtonClickHandler, QueryResultsRenderer } from './QueryResultsRenderer';
@@ -359,15 +360,20 @@ function createEditTaskPencilClickHandler(app: App, onSaveSettings: () => Promis
             });
         };
 
-        // Need to create a new instance every time, as cursor/task can change.
-        const taskModal = new TaskModal({
-            app,
-            task,
-            onSaveSettings,
-            onSubmit,
-            allTasks,
+        // Load categories from project config, then open modal
+        const loader = new CategoryConfigLoader(app.vault);
+        const taskPath = task.taskLocation?.path ?? '';
+        loader.getCategoriesForPath(taskPath).then((categoryOptions: string[]) => {
+            const taskModal = new TaskModal({
+                app,
+                task,
+                onSaveSettings,
+                onSubmit,
+                allTasks,
+                categoryOptions,
+            });
+            taskModal.open();
         });
-        taskModal.open();
     };
 }
 

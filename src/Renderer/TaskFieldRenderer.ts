@@ -188,5 +188,8 @@ const taskFieldHTMLData: { [c in TaskLayoutComponent]: TaskFieldHTMLData } = {
     onCompletion: createFieldWithoutDataAttributes('task-onCompletion'),
     dependsOn: createFieldWithoutDataAttributes('task-dependsOn'),
     id: createFieldWithoutDataAttributes('task-id'),
+    assignee: createFieldWithoutDataAttributes('task-assignee'),
+    category: createFieldWithoutDataAttributes('task-category'),
+    relates: createFieldWithoutDataAttributes('task-relates'),
     blockLink: createFieldWithoutDataAttributes('task-block-link'),
 };

@@ -1,7 +1,8 @@
-import { App, Editor, MarkdownView, View } from 'obsidian';
+import { type App, Editor, MarkdownView, type Vault, View } from 'obsidian';
 import { TaskModal } from '../Obsidian/TaskModal';
 import type { Task } from '../Task/Task';
 import { DateFallback } from '../DateTime/DateFallback';
+import { CategoryConfigLoader } from '../Config/CategoryConfig';
 import { taskFromLine } from './CreateOrEditTaskParser';
 
 export const createOrEdit = (
@@ -38,13 +39,17 @@ export const createOrEdit = (
         editor.setLine(lineNumber, serialized);
     };
 
-    // Need to create a new instance every time, as cursor/task can change.
-    const taskModal = new TaskModal({
-        app,
-        task,
-        onSaveSettings,
-        onSubmit,
-        allTasks,
+    // Load categories from project config, then open modal
+    const loader = new CategoryConfigLoader(app.vault);
+    loader.getCategoriesForPath(path).then((categoryOptions) => {
+        const taskModal = new TaskModal({
+            app,
+            task,
+            onSaveSettings,
+            onSubmit,
+            allTasks,
+            categoryOptions,
+        });
+        taskModal.open();
     });
-    taskModal.open();
 };

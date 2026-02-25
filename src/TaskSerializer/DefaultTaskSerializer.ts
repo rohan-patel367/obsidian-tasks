@@ -32,6 +32,7 @@ export interface DefaultTaskSerializerSymbols {
     readonly recurrenceSymbol: string;
     readonly onCompletionSymbol: string;
     readonly idSymbol: string;
+    readonly assigneeSymbol: string;
     readonly dependsOnSymbol: string;
     readonly TaskFormatRegularExpressions: {
         priorityRegex: RegExp;
@@ -44,6 +45,7 @@ export interface DefaultTaskSerializerSymbols {
         recurrenceRegex: RegExp;
         onCompletionRegex: RegExp;
         idRegex: RegExp;
+        assigneeRegex: RegExp;
         dependsOnRegex: RegExp;
         relatesRegex: RegExp;
     };
@@ -56,6 +58,9 @@ interface ParsingState {
     line: string;
     matched: boolean;
 }
+
+// Inline field for category (Dataview-style, used in both emoji and dataview formats)
+export const categoryRegex = /\[category::\s*([^\]]+)\]/;
 
 // The allowed characters in a single task id:
 export const taskIdRegex = /[a-zA-Z0-9-_]+/;
@@ -101,6 +106,7 @@ export const DEFAULT_SYMBOLS: DefaultTaskSerializerSymbols = {
     cancelledDateSymbol: '❌',
     recurrenceSymbol: '🔁',
     onCompletionSymbol: '🏁',
+    assigneeSymbol: '👤',
     dependsOnSymbol: '⛔',
     idSymbol: '🆔',
     TaskFormatRegularExpressions: {
@@ -113,6 +119,7 @@ export const DEFAULT_SYMBOLS: DefaultTaskSerializerSymbols = {
         cancelledDateRegex: dateFieldRegex('❌'),
         recurrenceRegex: fieldRegex('🔁', '([a-zA-Z0-9, !]+)'),
         onCompletionRegex: fieldRegex('🏁', '([a-zA-Z]+)'),
+        assigneeRegex: fieldRegex('👤', '([\\w]+)'),
         dependsOnRegex: fieldRegex('⛔', '(' + taskIdSequenceRegex.source + ')'),
         relatesRegex: new RegExp('(SS|FF|SF) +(' + taskIdSequenceRegex.source + ')$'),
         idRegex: fieldRegex('🆔', '(' + taskIdRegex.source + ')'),
@@ -185,6 +192,7 @@ export class DefaultTaskSerializer implements TaskSerializer {
             recurrenceSymbol,
             onCompletionSymbol,
             dueDateSymbol,
+            assigneeSymbol,
             dependsOnSymbol,
             idSymbol,
         } = this.symbols;
@@ -228,6 +236,11 @@ export class DefaultTaskSerializer implements TaskSerializer {
             case TaskLayoutComponent.OnCompletion:
                 if (task.onCompletion === OnCompletion.Ignore) return '';
                 return symbolAndStringValue(shortMode, onCompletionSymbol, task.onCompletion);
+            case TaskLayoutComponent.Category:
+                if (!task.category) return '';
+                return ` [category:: ${task.category}]`;
+            case TaskLayoutComponent.Assignee:
+                return symbolAndStringValue(shortMode, assigneeSymbol, task.assignee);
             case TaskLayoutComponent.DependsOn: {
                 if (task.dependsOn.length === 0) return '';
                 return symbolAndStringValue(shortMode, dependsOnSymbol, task.dependsOn.join(','));
@@ -316,6 +329,13 @@ export class DefaultTaskSerializer implements TaskSerializer {
         // description in any order. The loop should only run once if the
         // strings are in the expected order after the description.
         // NEW_TASK_FIELD_EDIT_REQUIRED
+        // Extract [category:: X] inline field before main parse loop (it's bracket-delimited, not end-of-line)
+        const categoryMatch = line.match(categoryRegex);
+        if (categoryMatch) {
+            category = categoryMatch[1].trim();
+            line = line.replace(categoryRegex, '').trim();
+        }
+
         const state: ParsingState = { line, matched: false };
         let priority: Priority = Priority.None;
         let startDate: Moment | null = null;
@@ -327,6 +347,8 @@ export class DefaultTaskSerializer implements TaskSerializer {
         let recurrenceRule: string = '';
         let recurrence: Recurrence | null = null;
         let onCompletion: OnCompletion = OnCompletion.Ignore;
+        let assignee: string = '';
+        let category: string = '';
         let id: string = '';
         let dependsOn: string[] | [] = [];
         const relates: Array<{ id: string; type: string }> = [];
@@ -372,6 +394,10 @@ export class DefaultTaskSerializer implements TaskSerializer {
                 trailingTags = trailingTags.length > 0 ? [tagName, trailingTags].join(' ') : tagName;
             });
 
+            this.extractField(state, TaskFormatRegularExpressions.assigneeRegex, (match) => {
+                assignee = match[1].trim();
+            });
+
             this.extractField(state, TaskFormatRegularExpressions.idRegex, (match) => {
                 id = match[1].trim();
             });
@@ -414,6 +440,8 @@ export class DefaultTaskSerializer implements TaskSerializer {
         return {
             description: state.line,
             priority,
+            assignee,
+            category,
             startDate,
             createdDate,
             scheduledDate,

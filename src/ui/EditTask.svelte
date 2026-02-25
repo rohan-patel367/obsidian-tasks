@@ -19,9 +19,11 @@
     export let onSubmit: (updatedTasks: Task[]) => void | Promise<void>;
     export let statusOptions: Status[];
     export let allTasks: Task[];
+    export let categoryOptions: string[] = [];
 
     const {
         // NEW_TASK_FIELD_EDIT_REQUIRED
+        assigneeSymbol,
         startDateSymbol,
         scheduledDateSymbol,
         dueDateSymbol,
@@ -164,6 +166,43 @@ Availability of access keys:
             <PriorityEditor bind:priority={editableTask.priority} {withAccessKeys} />
         </section>
         <hr id="line-after-priority" />
+    {/if}
+
+    <!-- --------------------------------------------------------------------------- -->
+    <!--  Assignee  -->
+    <!-- --------------------------------------------------------------------------- -->
+    {#if isShownInEditModal.assignee}
+        <section class="tasks-modal-assignee-section">
+            <label for="assignee">{assigneeSymbol} Assignee</label>
+            <input
+                bind:value={editableTask.assignee}
+                id="assignee"
+                type="text"
+                class="tasks-modal-input"
+                placeholder="Person name"
+            />
+        </section>
+        <hr id="line-after-assignee" />
+    {/if}
+
+    <!-- --------------------------------------------------------------------------- -->
+    <!--  Category  -->
+    <!-- --------------------------------------------------------------------------- -->
+    {#if isShownInEditModal.category && categoryOptions.length > 0}
+        <section class="tasks-modal-category-section">
+            <label for="category">Category</label>
+            <select
+                bind:value={editableTask.category}
+                id="category"
+                class="tasks-modal-input dropdown"
+            >
+                <option value="">Uncategorized</option>
+                {#each categoryOptions as cat}
+                    <option value={cat}>{cat}</option>
+                {/each}
+            </select>
+        </section>
+        <hr id="line-after-category" />
     {/if}
 
     <!-- --------------------------------------------------------------------------- -->

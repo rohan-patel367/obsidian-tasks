@@ -8,6 +8,8 @@
 export interface EditModalShowSettings {
     // NEW_TASK_FIELD_EDIT_REQUIRED
     priority: boolean;
+    assignee: boolean;
+    category: boolean;
 
     recurrence: boolean;
     due: boolean;
@@ -25,6 +27,8 @@ export interface EditModalShowSettings {
 
 export const defaultEditModalShowSettings: Readonly<EditModalShowSettings> = {
     priority: true,
+    assignee: true,
+    category: true,
 
     recurrence: true,
     due: true,

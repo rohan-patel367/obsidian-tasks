@@ -162,6 +162,7 @@ function addTaskPropertySuggestions(
         addField(genericSuggestions, line, symbols.dependsOnSymbol, 'depends on id');
     }
 
+    addField(genericSuggestions, line, symbols.assigneeSymbol, 'assignee');
     addField(genericSuggestions, line, symbols.onCompletionSymbol, 'on completion');
 
     const matchingSuggestions = filterGeneralSuggestionsForWordAtCursor(genericSuggestions, parameters);
